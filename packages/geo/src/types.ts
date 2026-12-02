@@ -66,6 +66,6 @@ export type ActivityMode = "moving" | "stationary" | "unknown";
 export type Waypoint = {
   latitude: number;
   longitude: number;
-  /** Seconds to remain here, recorded as low-rate heartbeats. */
+  /** Seconds to remain here, recorded as low-rate stationary samples. */
   dwellSeconds?: number;
 };

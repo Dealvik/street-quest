@@ -1,52 +1,67 @@
-import { Pressable, StyleSheet, View } from "react-native";
-import { theme } from "../theme";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { fonts, shadow, theme } from "../theme";
 
 type Props = {
   following: boolean;
   onPress: () => void;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
+  /** Distance from the bottom edge, so the buttons clear the stats sheet. */
+  bottom?: number;
 };
 
-export function LocateButton({ following, onPress }: Props) {
+/** Floating white controls: zoom pill on top, re-center circle below. */
+export function LocateButton({ following, onPress, onZoomIn, onZoomOut, bottom = 14 }: Props) {
   return (
-    <Pressable
-      accessibilityLabel="Center on me"
-      onPress={onPress}
-      style={[styles.button, following ? styles.following : null]}
-    >
-      <View style={styles.ring} />
-      <View style={styles.dot} />
-    </Pressable>
+    <View pointerEvents="box-none" style={[styles.column, { bottom }]}>
+      {onZoomIn && onZoomOut ? (
+        <View style={styles.pill}>
+          <Pressable accessibilityLabel="Zoom in" onPress={onZoomIn} style={styles.zoom}>
+            <Text style={styles.zoomText}>+</Text>
+          </Pressable>
+          <View style={styles.divider} />
+          <Pressable accessibilityLabel="Zoom out" onPress={onZoomOut} style={styles.zoom}>
+            <Text style={styles.zoomText}>−</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      <Pressable
+        accessibilityLabel="Center on me"
+        onPress={onPress}
+        style={[styles.circle, following ? styles.following : null]}
+      >
+        <Ionicons name={following ? "navigate" : "navigate-outline"} size={22} color={following ? "#FFFFFF" : theme.primary} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
+  column: {
     position: "absolute",
     right: 14,
-    bottom: 14,
     zIndex: 5,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: theme.ink,
-    borderWidth: 1,
-    borderColor: theme.line,
+    alignItems: "center",
+    gap: 12,
+  },
+  pill: {
+    width: 46,
+    borderRadius: 23,
+    backgroundColor: theme.card,
+    ...shadow,
+  },
+  zoom: { height: 44, alignItems: "center", justifyContent: "center" },
+  zoomText: { color: theme.primary, fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
+  divider: { height: 1, marginHorizontal: 10, backgroundColor: theme.border },
+  circle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: theme.card,
     alignItems: "center",
     justifyContent: "center",
+    ...shadow,
   },
-  following: { borderColor: theme.phosphor },
-  ring: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: theme.phosphor,
-  },
-  dot: {
-    position: "absolute",
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: theme.phosphor,
-  },
+  following: { backgroundColor: theme.primary },
 });

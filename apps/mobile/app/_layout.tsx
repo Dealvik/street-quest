@@ -1,21 +1,28 @@
-import { DMMono_400Regular, DMMono_500Medium } from "@expo-google-fonts/dm-mono";
-import { Newsreader_500Medium, Newsreader_600SemiBold } from "@expo-google-fonts/newsreader";
+import {
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+  Nunito_900Black,
+} from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
+import { resumeGoogleSignIn } from "../src/api/auth";
 import { useSession } from "../src/session";
 import { theme } from "../src/theme";
 import { useTrail } from "../src/trail";
 import { ensureTracking, stopTracking } from "../src/tracking/controls";
+import { syncPending } from "../src/tracking/pipeline";
 import "../src/tracking/tasks";
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Newsreader_500Medium,
-    Newsreader_600SemiBold,
-    DMMono_400Regular,
-    DMMono_500Medium,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_900Black,
   });
   const ready = useSession((state) => state.ready);
   const token = useSession((state) => state.token);
@@ -41,30 +48,45 @@ export default function RootLayout() {
     if (!ready) return;
     if (!token) {
       void stopTracking();
-      return;
+      void resumeGoogleSignIn().catch(() => undefined);
+      const resumeOnForeground = AppState.addEventListener("change", (next) => {
+        if (next === "active") void resumeGoogleSignIn().catch(() => undefined);
+      });
+      return () => resumeOnForeground.remove();
     }
     void ensureTracking();
+    void syncPending().catch(() => undefined);
     const subscription = AppState.addEventListener("change", (next) => {
-      if (next === "active") void ensureTracking();
+      if (next === "active") {
+        void ensureTracking();
+        void syncPending().catch(() => undefined);
+      }
     });
-    return () => subscription.remove();
+    const interval = setInterval(() => {
+      void syncPending().catch(() => undefined);
+    }, 30_000);
+    return () => {
+      subscription.remove();
+      clearInterval(interval);
+    };
   }, [ready, token]);
 
   if ((!fontsLoaded && !fontError) || !ready) {
     return (
-      <View style={{ flex: 1, backgroundColor: theme.ink, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.phosphor} />
+      <View style={{ flex: 1, backgroundColor: theme.bg, alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator color={theme.primary} />
       </View>
     );
   }
 
   return (
     <View style={styles.shell}>
+      <StatusBar style="dark" />
       <View style={styles.phone}>
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: theme.ink },
+            contentStyle: { backgroundColor: theme.bg },
             animation: "fade",
           }}
         />
@@ -74,6 +96,6 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  shell: { flex: 1, width: "100%", backgroundColor: "#070a07", alignItems: "center" },
-  phone: { flex: 1, width: "100%", maxWidth: 440, backgroundColor: theme.ink },
+  shell: { flex: 1, width: "100%", backgroundColor: "#E5E7EB", alignItems: "center" },
+  phone: { flex: 1, width: "100%", maxWidth: 440, backgroundColor: theme.bg },
 });

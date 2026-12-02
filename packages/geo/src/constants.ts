@@ -1,5 +1,5 @@
-/** H3 resolution 11: average edge about 25 m, street and park scale. */
-export const H3_RESOLUTION = 11;
+/** H3 resolution 12: average edge about 9 m, roughly 19 m across. */
+export const H3_RESOLUTION = 12;
 
 /** Drop fixes worse than this. A missing accuracy is kept. */
 export const MAX_ACCURACY_METERS = 20;
@@ -8,10 +8,10 @@ export const MAX_ACCURACY_METERS = 20;
 export const MIN_SAMPLE_DISTANCE_METERS = 12;
 
 /**
- * Stationary heartbeats. GPS can sleep between these, and the gap still
- * counts as time spent in the cell.
+ * While still, GPS may emit at most this often. Gaps under this are noise;
+ * kept samples still accumulate hang time in the cell.
  */
-export const STATIONARY_HEARTBEAT_SECONDS = 60;
+export const STATIONARY_SAMPLE_SECONDS = 60;
 
 /** Implied speed above this, inside a short window, is a GPS glitch. */
 export const MAX_IMPLIED_SPEED_MPS = 70;
@@ -26,6 +26,9 @@ export const MAX_DWELL_GAP_SECONDS = 10 * 60;
 export const SOJOURN_SECONDS = 120;
 
 export const DARK_MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+
+/** Light OpenFreeMap base. The app restyles it with `lightMapStyle`. */
+export const LIGHT_MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
 export const LONG_MEADOW_CENTER = {
   latitude: 40.66572,

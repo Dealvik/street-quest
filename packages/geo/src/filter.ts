@@ -2,7 +2,7 @@ import {
   MAX_ACCURACY_METERS,
   MAX_IMPLIED_SPEED_MPS,
   MIN_SAMPLE_DISTANCE_METERS,
-  STATIONARY_HEARTBEAT_SECONDS,
+  STATIONARY_SAMPLE_SECONDS,
   TELEPORT_WINDOW_SECONDS,
 } from "./constants";
 import { haversineMeters } from "./haversine";
@@ -17,9 +17,9 @@ function validPoint(point: TrackPoint): boolean {
 
 /**
  * Decide whether a fix is worth keeping, given the previous kept fix.
- * Stationary devices emit at most one heartbeat per minute. Short, impossible
- * jumps are dropped. A long gap, even across a large distance, starts a new
- * segment so a later trip is not discarded.
+ * While still, keep at most one sample per STATIONARY_SAMPLE_SECONDS. Short,
+ * impossible jumps are dropped. A long gap, even across a large distance,
+ * starts a new segment so a later trip is not discarded.
  */
 export function rejectionReason(point: TrackPoint, previous: TrackPoint | undefined): DropReason | null {
   if (!validPoint(point)) return "invalid";
@@ -32,7 +32,7 @@ export function rejectionReason(point: TrackPoint, previous: TrackPoint | undefi
   const distance = haversineMeters(previous, point);
   const implied = distance / dt;
   if (implied > MAX_IMPLIED_SPEED_MPS && dt <= TELEPORT_WINDOW_SECONDS) return "teleport";
-  if (distance < MIN_SAMPLE_DISTANCE_METERS && dt < STATIONARY_HEARTBEAT_SECONDS) return "stationary";
+  if (distance < MIN_SAMPLE_DISTANCE_METERS && dt < STATIONARY_SAMPLE_SECONDS) return "stationary";
   return null;
 }
 

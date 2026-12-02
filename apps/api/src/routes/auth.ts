@@ -20,7 +20,7 @@ authRouter.post(
   asyncRoute(async (req, res) => {
     const body = credentials.parse(req.body);
     const email = body.email.toLowerCase();
-    const displayName = body.displayName?.trim() || email.split("@")[0] || "Walker";
+    const displayName = body.displayName?.trim() || email.split("@")[0] || "Roamer";
     const passwordHash = await hashPassword(body.password);
     try {
       const inserted = await getPool().query<{ id: string; email: string; display_name: string }>(

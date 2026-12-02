@@ -18,6 +18,11 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
     });
   }
   await recordPoints(locations.map(locationToPoint));
+  try {
+    await syncPending();
+  } catch {
+    // The points stay in SQLite and the next interval tries again.
+  }
 });
 
 TaskManager.defineTask(SYNC_TASK, async () => {

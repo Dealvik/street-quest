@@ -1,4 +1,4 @@
-import { LONG_MEADOW_CENTER, STATIONARY_HEARTBEAT_SECONDS } from "./constants";
+import { LONG_MEADOW_CENTER, STATIONARY_SAMPLE_SECONDS } from "./constants";
 import { haversineMeters, interpolate } from "./haversine";
 import type { TrackPoint, Waypoint } from "./types";
 
@@ -19,7 +19,8 @@ type TraceOptions = {
   sampleMeters?: number;
   accuracyMeters?: number;
   startAt?: string;
-  heartbeatSeconds?: number;
+  /** Spacing between synthetic dwell samples while paused on a waypoint. */
+  stationarySampleSeconds?: number;
 };
 
 export function traceFromWaypoints(waypoints: readonly Waypoint[], options: TraceOptions = {}): TrackPoint[] {
@@ -27,7 +28,7 @@ export function traceFromWaypoints(waypoints: readonly Waypoint[], options: Trac
   const speedMps = options.speedMps ?? 1.35;
   const sampleMeters = options.sampleMeters ?? 13;
   const accuracyMeters = options.accuracyMeters ?? 6;
-  const heartbeatSeconds = options.heartbeatSeconds ?? STATIONARY_HEARTBEAT_SECONDS;
+  const stationarySampleSeconds = options.stationarySampleSeconds ?? STATIONARY_SAMPLE_SECONDS;
   const idPrefix = options.idPrefix ?? "trace";
   let clock = Date.parse(options.startAt ?? "2026-06-14T14:00:00.000Z");
   let index = 0;
@@ -69,9 +70,9 @@ export function traceFromWaypoints(waypoints: readonly Waypoint[], options: Trac
     }
     const dwell = to.dwellSeconds ?? 0;
     let elapsed = 0;
-    while (elapsed + heartbeatSeconds <= dwell) {
-      elapsed += heartbeatSeconds;
-      push(to.latitude, to.longitude, 0, heartbeatSeconds);
+    while (elapsed + stationarySampleSeconds <= dwell) {
+      elapsed += stationarySampleSeconds;
+      push(to.latitude, to.longitude, 0, stationarySampleSeconds);
     }
   }
 

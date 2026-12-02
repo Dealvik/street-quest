@@ -1,31 +1,34 @@
 import { useRouter } from "expo-router";
-import { login } from "../src/api";
+import { signInWithGoogle, signInWithPassword } from "../src/api/auth";
 import { AuthScreen } from "../src/components/AuthScreen";
 import { useSession } from "../src/session";
 import { useTrail } from "../src/trail";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const signIn = useSession((state) => state.signIn);
+  const adopt = useSession((state) => state.adopt);
   const refresh = useTrail((state) => state.refresh);
+
+  async function finish() {
+    await adopt();
+    await refresh();
+    router.replace("/map");
+  }
 
   return (
     <AuthScreen
       title={"Street\nQuest"}
-      lead="Light the streets and parks you have actually walked. The rest of the city stays in fog."
-      action="Enter"
-      footer="Need an account? Join the ledger"
+      lead="Clear the blocks and parks you actually hit. Leave the rest in the haze."
+      action="Jump in"
+      footer="First time out? Start your log"
       onFooter={() => router.push("/register")}
+      onGoogle={async () => {
+        const ready = await signInWithGoogle();
+        if (ready) await finish();
+      }}
       onSubmit={async ({ email, password }) => {
-        const session = await login(email, password);
-        await signIn({
-          token: session.token,
-          userId: session.user.id,
-          email: session.user.email,
-          displayName: session.user.displayName,
-        });
-        await refresh();
-        router.replace("/map");
+        await signInWithPassword(email, password);
+        await finish();
       }}
     />
   );

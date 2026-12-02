@@ -11,7 +11,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "html, body, #root { height: 100%; width: 100%; background: #070a07; } body { margin: 0; } #root { display: flex; justify-content: center; }",
+              "html, body, #root { height: 100%; width: 100%; background: #E5E7EB; } body { margin: 0; } #root { display: flex; justify-content: center; }",
           }}
         />
       </head>

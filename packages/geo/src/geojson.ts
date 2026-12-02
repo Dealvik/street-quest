@@ -1,9 +1,9 @@
 import type { TrailSegment } from "./trail";
 import type { BBox, CoverageCell } from "./types";
 
-/** Unvisited ground. Light enough that streets still read, dark enough to stay unexplored. */
-export const FOG_COLOR = "#050705";
-export const FOG_OPACITY = 0.24;
+/** Periwinkle cloud cover over ground you have not walked: rgba(155, 165, 245, 0.48). */
+export const FOG_COLOR = "#9BA5F5";
+export const FOG_OPACITY = 0.48;
 
 export type JsonFeatureCollection = {
   type: "FeatureCollection";
@@ -15,7 +15,9 @@ export type JsonFeature = {
   properties: Record<string, string | number>;
   geometry:
     | { type: "Polygon"; coordinates: [number, number][][] }
+    | { type: "MultiPolygon"; coordinates: [number, number][][][] }
     | { type: "LineString"; coordinates: [number, number][] }
+    | { type: "MultiLineString"; coordinates: [number, number][][] }
     | { type: "Point"; coordinates: [number, number] };
 };
 

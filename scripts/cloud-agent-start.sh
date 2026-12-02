@@ -21,6 +21,8 @@ export DATABASE_URL="${DATABASE_URL:-postgres://ubuntu@/streetquest?host=/var/ru
 export JWT_SECRET="${JWT_SECRET:-dev-only-street-quest-jwt-secret}"
 export PORT="${PORT:-4000}"
 export EXPO_PUBLIC_API_URL="${EXPO_PUBLIC_API_URL:-http://127.0.0.1:4000}"
+export EXPO_PUBLIC_SUPABASE_URL="${EXPO_PUBLIC_SUPABASE_URL:-}"
+export EXPO_PUBLIC_SUPABASE_ANON_KEY="${EXPO_PUBLIC_SUPABASE_ANON_KEY:-}"
 
 npm run migrate -w @street-quest/api
 
@@ -32,7 +34,7 @@ fi
 # forwarded as a second project root and Expo exits immediately.
 if ! tmux has-session -t streetquest-web 2>/dev/null; then
   tmux new-session -d -s streetquest-web \
-    "cd /workspace && EXPO_NO_TELEMETRY=1 EXPO_PUBLIC_API_URL='${EXPO_PUBLIC_API_URL}' BROWSER=none npm run dev:web 2>&1 | tee /tmp/streetquest-web.log"
+    "cd /workspace && EXPO_NO_TELEMETRY=1 EXPO_PUBLIC_API_URL='${EXPO_PUBLIC_API_URL}' EXPO_PUBLIC_SUPABASE_URL='${EXPO_PUBLIC_SUPABASE_URL}' EXPO_PUBLIC_SUPABASE_ANON_KEY='${EXPO_PUBLIC_SUPABASE_ANON_KEY}' BROWSER=none npm run dev:web 2>&1 | tee /tmp/streetquest-web.log"
 fi
 
 ready=0

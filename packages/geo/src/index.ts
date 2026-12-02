@@ -1,5 +1,24 @@
+export { buildClearing, EMPTY_CLEARING } from "./clearing";
+export type { Clearing } from "./clearing";
+export {
+  cellsForNeighborhood,
+  clearNeighborhoodCellCache,
+  exploreNeighborhood,
+  isNeighborhoodBoundary,
+  neighborhoodBoundaryCollection,
+  neighborhoodCenter,
+  neighborhoodCenterCollection,
+  neighborhoodFeature,
+  summarizeNeighborhoods,
+} from "./neighborhood";
+export type { Neighborhood, NeighborhoodBoundary, NeighborhoodExploration } from "./neighborhood";
+export { BELOW_LABELS_LAYER, BELOW_ROADS_LAYER, lightMapStyle, MAP_COLORS } from "./mapStyle";
+export type { StyleDocument } from "./mapStyle";
+export { puckToFeatures } from "./puck";
+export type { PuckInput } from "./puck";
 export {
   DARK_MAP_STYLE,
+  LIGHT_MAP_STYLE,
   H3_RESOLUTION,
   LONG_MEADOW_CENTER,
   MAX_ACCURACY_METERS,
@@ -7,7 +26,7 @@ export {
   MAX_IMPLIED_SPEED_MPS,
   MIN_SAMPLE_DISTANCE_METERS,
   SOJOURN_SECONDS,
-  STATIONARY_HEARTBEAT_SECONDS,
+  STATIONARY_SAMPLE_SECONDS,
   TELEPORT_WINDOW_SECONDS,
 } from "./constants";
 export type {

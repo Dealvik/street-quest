@@ -1,7 +1,7 @@
 import {
   activityMode,
   MIN_SAMPLE_DISTANCE_METERS,
-  STATIONARY_HEARTBEAT_SECONDS,
+  STATIONARY_SAMPLE_SECONDS,
   type ActivityMode,
 } from "@street-quest/geo";
 import * as Location from "expo-location";
@@ -12,8 +12,8 @@ import { LOCATION_TASK, locationToPoint, registerSyncTask } from "./tasks";
 
 const notification = {
   notificationTitle: "Street Quest",
-  notificationBody: "Keeping a low-power trail of where you walk.",
-  notificationColor: "#d6ff4a",
+  notificationBody: "Quietly logging the blocks you hit.",
+  notificationColor: "#2563EB",
 };
 
 let motionSubscription: Location.LocationSubscription | null = null;
@@ -27,9 +27,9 @@ export function optionsFor(mode: ActivityMode): Location.LocationTaskOptions {
   return {
     accuracy: moving ? Location.Accuracy.High : Location.Accuracy.Balanced,
     distanceInterval: moving ? MIN_SAMPLE_DISTANCE_METERS : 30,
-    timeInterval: moving ? 5_000 : STATIONARY_HEARTBEAT_SECONDS * 1000,
+    timeInterval: moving ? 5_000 : STATIONARY_SAMPLE_SECONDS * 1000,
     deferredUpdatesDistance: moving ? MIN_SAMPLE_DISTANCE_METERS : 30,
-    deferredUpdatesInterval: moving ? 15_000 : STATIONARY_HEARTBEAT_SECONDS * 1000,
+    deferredUpdatesInterval: moving ? 15_000 : STATIONARY_SAMPLE_SECONDS * 1000,
     pausesUpdatesAutomatically: true,
     activityType: moving ? Location.ActivityType.Fitness : Location.ActivityType.Other,
     showsBackgroundLocationIndicator: true,

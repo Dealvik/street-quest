@@ -5,15 +5,15 @@
     "scheme": "streetquest",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "app.streetquest.mobile",
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Street Quest maps the streets and parks you move through so your map can light up.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Street Quest keeps a low-power trail while you are out, including when the app is in the background.",
-        "NSMotionUsageDescription": "Street Quest slows GPS while you are still so the trail does not drain the battery.",
+        "NSLocationWhenInUseUsageDescription": "Street Quest maps the blocks and parks you hit so your map can clear up.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Street Quest quietly logs your trail while you are out, including when the app is in the background.",
+        "NSMotionUsageDescription": "Street Quest slows GPS while you are still so logging does not drain the battery.",
         "UIBackgroundModes": [
           "location",
           "fetch"
@@ -22,6 +22,7 @@
     },
     "android": {
       "package": "app.streetquest.mobile",
+      "usesCleartextTraffic": true,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -40,8 +41,8 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Street Quest keeps a low-power trail while you are out, including when the app is in the background.",
-          "locationWhenInUsePermission": "Street Quest maps the streets and parks you move through so your map can light up.",
+          "locationAlwaysAndWhenInUsePermission": "Street Quest quietly logs your trail while you are out, including when the app is in the background.",
+          "locationWhenInUsePermission": "Street Quest maps the blocks and parks you hit so your map can clear up.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -49,7 +50,8 @@
       ],
       "@maplibre/maplibre-react-native",
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "./plugins/withCleartextTraffic"
     ],
     "experiments": {
       "typedRoutes": false

@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StickerText } from "../../src/components/StickerText";
 import { fonts, theme } from "../../src/theme";
 import { syncPending } from "../../src/tracking/pipeline";
 import { useSession } from "../../src/session";
@@ -17,28 +18,37 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.kicker}>ACCOUNT</Text>
-      <Text style={styles.title}>{displayName || "Walker"}</Text>
-      <Text style={styles.email}>{email}</Text>
-      <Text style={styles.copy}>
-        Fixes land on this device first: SQLite on a phone, local storage in the browser. Every
-        fifteen minutes, or when you are on Wi-Fi or charging, they upload and the server rebuilds
-        your H3 cells in PostGIS. The map asks only for the viewport you are looking at.
-      </Text>
-      <Text style={styles.copy}>
-        While you move, GPS samples about every 12 meters. While you are still, it heartbeats once
-        a minute so a park bench still counts, without a constant lock. Jumps faster than a train
-        and fixes worse than 20 meters are thrown out.
-      </Text>
-      <Text style={styles.pending}>{pending} fixes still on this device</Text>
+      <StickerText size={34}>You</StickerText>
+      <View style={styles.card}>
+        <Text style={styles.name}>{displayName || "Roamer"}</Text>
+        <Text style={styles.email}>{email}</Text>
+      </View>
+      <View style={styles.card}>
+        <Text style={styles.copy}>
+          Pings land on this phone first, in SQLite, so a dead zone does not drop the roam. About
+          every 30 seconds, or when you tap Sync, they upload to Supabase. The cloud rebuilds your
+          tiles in PostGIS, and any phone signed into this account reads the same cleared streets.
+        </Text>
+        <Text style={styles.copy}>
+          While you move, GPS samples about every 12 meters. While you are still, sampling slows to
+          about once a minute so a hang on a park bench still counts, without a constant lock. Jumps
+          faster than a train and pings worse than 20 meters are thrown out.
+        </Text>
+      </View>
+      <View style={styles.pendingRow}>
+        <View style={styles.pendingBadge}>
+          <Text style={styles.pendingBadgeText}>{pending}</Text>
+        </View>
+        <Text style={styles.pending}>pings still on this device</Text>
+      </View>
       <Pressable
         style={styles.button}
         onPress={() => {
-          void syncPending()
+          void syncPending(true)
             .then((result) => {
               const next = result.deferred
                 ? "Holding the upload for Wi-Fi or power."
-                : `Uploaded ${result.uploaded} fixes.`;
+                : `Uploaded ${result.uploaded} pings.`;
               setMessage(next);
               setStatus(next);
             })
@@ -62,19 +72,37 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.ink, paddingHorizontal: 24, paddingTop: 28, gap: 12 },
-  kicker: { color: theme.phosphor, fontFamily: fonts.monoMedium, letterSpacing: 3, fontSize: 12 },
-  title: { color: theme.paper, fontFamily: fonts.display, fontSize: 48, lineHeight: 50 },
-  email: { color: theme.moss, fontFamily: fonts.mono, fontSize: 13 },
-  copy: { color: theme.paperDim, fontFamily: fonts.body, fontSize: 17, lineHeight: 24 },
-  pending: { color: theme.paper, fontFamily: fonts.mono, fontSize: 13, marginTop: 8 },
+  screen: { flex: 1, backgroundColor: theme.bg, paddingHorizontal: 16, paddingTop: 52, gap: 12 },
+  card: {
+    backgroundColor: theme.card,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: theme.border,
+    padding: 16,
+    gap: 10,
+  },
+  name: { color: theme.text, fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
+  email: { color: theme.muted, fontFamily: fonts.bold, fontSize: 14 },
+  copy: { color: theme.muted, fontFamily: fonts.body, fontSize: 14, lineHeight: 21 },
+  pendingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 4 },
+  pendingBadge: {
+    minWidth: 28,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: theme.primarySoft,
+    alignItems: "center",
+  },
+  pendingBadgeText: { color: theme.primary, fontFamily: fonts.heavy, fontSize: 13 },
+  pending: { color: theme.text, fontFamily: fonts.bold, fontSize: 14 },
   button: {
-    backgroundColor: theme.phosphor,
-    minHeight: 48,
+    backgroundColor: theme.primary,
+    minHeight: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonText: { color: theme.ink, fontFamily: fonts.monoMedium, fontSize: 14 },
-  message: { color: theme.paperDim, fontFamily: fonts.body, fontSize: 16 },
-  signOut: { color: theme.danger, fontFamily: fonts.body, fontSize: 16, marginTop: 12 },
+  buttonText: { color: "#FFFFFF", fontFamily: fonts.heavy, fontSize: 16 },
+  message: { color: theme.muted, fontFamily: fonts.bold, fontSize: 14, marginLeft: 4 },
+  signOut: { color: theme.danger, fontFamily: fonts.heavy, fontSize: 15, marginTop: 4, textAlign: "center", padding: 8 },
 });

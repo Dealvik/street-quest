@@ -46,6 +46,7 @@ export function mixHex(from: string, to: string, t: number): string {
   ]);
 }
 
+/** Soft sky blue for a brief crossing, deepening to indigo for a long stay. */
 export function styleForIntensity(intensity: number): {
   fill: string;
   line: string;
@@ -54,9 +55,9 @@ export function styleForIntensity(intensity: number): {
 } {
   const t = clamp01(intensity);
   return {
-    fill: mixHex("#1c2a16", "#f4ffd0", t),
-    line: mixHex("#6d8a3d", "#ffffff", Math.min(1, t * 1.15)),
-    opacity: 0.3 + t * 0.6,
-    lineWidth: 1.25 + t * 4.5,
+    fill: mixHex("#BFD7FE", "#6366F1", t),
+    line: mixHex("#93B4F8", "#4F46E5", t),
+    opacity: 0.55 + t * 0.4,
+    lineWidth: 1.25 + t * 3,
   };
 }

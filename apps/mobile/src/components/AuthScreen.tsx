@@ -9,19 +9,22 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { fonts, theme } from "../theme";
+import { fonts, shadow, theme } from "../theme";
+import { StickerText } from "./StickerText";
 
 type Props = {
   title: string;
   lead: string;
   action: string;
   showName?: boolean;
+  kicker?: string;
   footer: string;
   onFooter: () => void;
+  onGoogle?: () => Promise<void>;
   onSubmit: (values: { email: string; password: string; displayName: string }) => Promise<void>;
 };
 
-export function AuthScreen({ title, lead, action, showName, footer, onFooter, onSubmit }: Props) {
+export function AuthScreen({ title, lead, action, showName, kicker, footer, onFooter, onGoogle, onSubmit }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -46,8 +49,8 @@ export function AuthScreen({ title, lead, action, showName, footer, onFooter, on
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.copy}>
-        <Text style={styles.kicker}>FIELD NOTES</Text>
-        <Text style={styles.title}>{title}</Text>
+        {kicker ? <Text style={styles.kicker}>{kicker}</Text> : null}
+        <StickerText size={56} style={styles.title}>{title}</StickerText>
         <Text style={styles.lead}>{lead}</Text>
       </View>
       <View style={styles.form}>
@@ -62,10 +65,15 @@ export function AuthScreen({ title, lead, action, showName, footer, onFooter, on
           keyboardType="email-address"
         />
         <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+        {onGoogle ? (
+          <Pressable style={styles.google} onPress={() => void runProvider(onGoogle, setError, setBusy)} disabled={busy}>
+            <Text style={styles.googleText}>Continue with Google</Text>
+          </Pressable>
+        ) : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Pressable style={styles.button} onPress={() => void submit()} disabled={busy}>
           {busy ? (
-            <ActivityIndicator color={theme.ink} />
+            <ActivityIndicator color="#FFFFFF" />
           ) : (
             <Text style={styles.buttonText}>{action}</Text>
           )}
@@ -76,6 +84,22 @@ export function AuthScreen({ title, lead, action, showName, footer, onFooter, on
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+async function runProvider(
+  action: () => Promise<void>,
+  setError: (value: string) => void,
+  setBusy: (value: boolean) => void,
+) {
+  setBusy(true);
+  setError("");
+  try {
+    await action();
+  } catch (caught) {
+    setError(caught instanceof Error ? caught.message : "Could not sign you in.");
+  } finally {
+    setBusy(false);
+  }
 }
 
 function Field(props: {
@@ -96,7 +120,7 @@ function Field(props: {
         autoCapitalize={props.autoCapitalize ?? "none"}
         keyboardType={props.keyboardType}
         autoCorrect={false}
-        placeholderTextColor={theme.moss}
+        placeholderTextColor={theme.muted}
         style={styles.input}
       />
     </View>
@@ -106,71 +130,90 @@ function Field(props: {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: theme.ink,
-    paddingHorizontal: 28,
+    backgroundColor: theme.bg,
+    paddingHorizontal: 24,
     paddingTop: 72,
     paddingBottom: 36,
     justifyContent: "space-between",
   },
-  copy: { gap: 14 },
+  copy: { gap: 12 },
   kicker: {
-    color: theme.phosphor,
-    fontFamily: fonts.monoMedium,
-    letterSpacing: 3,
-    fontSize: 12,
+    color: theme.primary,
+    fontFamily: fonts.heavy,
+    letterSpacing: 1.2,
+    fontSize: 13,
   },
-  title: {
-    color: theme.paper,
-    fontFamily: fonts.display,
-    fontSize: 64,
-    lineHeight: 62,
-  },
+  title: { marginLeft: -6 },
   lead: {
-    color: theme.paperDim,
+    color: theme.muted,
     fontFamily: fonts.body,
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 26,
     maxWidth: 420,
   },
-  form: { gap: 16 },
+  form: {
+    gap: 14,
+    backgroundColor: theme.card,
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: theme.border,
+    ...shadow,
+  },
   field: { gap: 6 },
   label: {
-    color: theme.moss,
-    fontFamily: fonts.mono,
+    color: theme.muted,
+    fontFamily: fonts.bold,
     fontSize: 12,
-    letterSpacing: 1,
+    letterSpacing: 0.4,
   },
   input: {
-    color: theme.paper,
+    color: theme.text,
     fontFamily: fonts.body,
-    fontSize: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.line,
-    paddingVertical: 8,
+    fontSize: 17,
+    backgroundColor: theme.bg,
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   button: {
-    marginTop: 8,
-    backgroundColor: theme.phosphor,
+    backgroundColor: theme.primary,
     minHeight: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
   },
   buttonText: {
-    color: theme.ink,
-    fontFamily: fonts.monoMedium,
-    fontSize: 15,
-    letterSpacing: 0.5,
+    color: "#FFFFFF",
+    fontFamily: fonts.heavy,
+    fontSize: 16,
   },
   footer: {
-    color: theme.paperDim,
-    fontFamily: fonts.body,
-    fontSize: 16,
+    color: theme.primary,
+    fontFamily: fonts.bold,
+    fontSize: 15,
     textAlign: "center",
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   error: {
     color: theme.danger,
-    fontFamily: fonts.body,
+    fontFamily: fonts.bold,
+    fontSize: 14,
+  },
+  google: {
+    borderWidth: 1.5,
+    borderColor: theme.border,
+    backgroundColor: theme.card,
+    borderRadius: 26,
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  googleText: {
+    color: theme.text,
+    fontFamily: fonts.heavy,
     fontSize: 16,
   },
 });

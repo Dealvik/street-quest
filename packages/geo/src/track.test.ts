@@ -54,13 +54,13 @@ describe("filterTrack", () => {
     assert.equal(result.dropped[0]?.reason, "teleport");
   });
 
-  it("suppresses stationary noise and keeps a one-minute heartbeat", () => {
+  it("suppresses stationary noise and keeps a one-minute sample", () => {
     const result = filterTrack([
       point({ latitude: 40.66572, longitude: -73.97016, recordedAt: at(0), speedMps: 0, clientId: "a" }),
       point({ latitude: 40.66573, longitude: -73.97016, recordedAt: at(15), speedMps: 0, clientId: "noise" }),
-      point({ latitude: 40.66572, longitude: -73.97016, recordedAt: at(60), speedMps: 0, clientId: "beat" }),
+      point({ latitude: 40.66572, longitude: -73.97016, recordedAt: at(60), speedMps: 0, clientId: "kept" }),
     ]);
-    assert.deepEqual(result.kept.map((item) => item.clientId), ["a", "beat"]);
+    assert.deepEqual(result.kept.map((item) => item.clientId), ["a", "kept"]);
     assert.equal(result.dropped[0]?.reason, "stationary");
   });
 

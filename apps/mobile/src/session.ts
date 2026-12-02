@@ -1,16 +1,7 @@
-import * as SecureStore from "expo-secure-store";
-import { Platform } from "react-native";
+import type { Session } from "@supabase/supabase-js";
 import { create } from "zustand";
+import { getSupabase, supabaseConfigured } from "./api/supabase";
 import { ensureOwner } from "./db";
-
-const KEY = "streetquest.session";
-
-export type StoredSession = {
-  token: string;
-  userId: string;
-  email: string;
-  displayName: string;
-};
 
 type SessionState = {
   ready: boolean;
@@ -19,43 +10,17 @@ type SessionState = {
   email: string | null;
   displayName: string | null;
   hydrate: () => Promise<void>;
-  signIn: (session: StoredSession) => Promise<void>;
+  adopt: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
-async function readStored(): Promise<StoredSession | null> {
-  try {
-    const raw =
-      Platform.OS === "web"
-        ? typeof window === "undefined"
-          ? null
-          : window.localStorage.getItem(KEY)
-        : await SecureStore.getItemAsync(KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredSession;
-    if (!parsed.token || !parsed.userId) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+function displayNameOf(session: Session): string {
+  const raw = session.user.user_metadata?.display_name;
+  if (typeof raw === "string" && raw.trim()) return raw.trim();
+  return session.user.email?.split("@")[0] || "Roamer";
 }
 
-async function writeStored(session: StoredSession): Promise<void> {
-  const raw = JSON.stringify(session);
-  if (Platform.OS === "web") {
-    window.localStorage.setItem(KEY, raw);
-    return;
-  }
-  await SecureStore.setItemAsync(KEY, raw);
-}
-
-async function clearStored(): Promise<void> {
-  if (Platform.OS === "web") {
-    window.localStorage.removeItem(KEY);
-    return;
-  }
-  await SecureStore.deleteItemAsync(KEY);
-}
+let listening = false;
 
 export const useSession = create<SessionState>((set) => ({
   ready: false,
@@ -64,25 +29,48 @@ export const useSession = create<SessionState>((set) => ({
   email: null,
   displayName: null,
   async hydrate() {
-    try {
-      const stored = await readStored();
-      if (stored) {
-        await ensureOwner(stored.userId);
-        set({ ready: true, ...stored });
-        return;
-      }
-    } catch (error) {
-      console.warn(error);
+    if (!supabaseConfigured()) {
+      set({ ready: true, token: null, userId: null, email: null, displayName: null });
+      return;
     }
-    set({ ready: true, token: null, userId: null, email: null, displayName: null });
+    const supabase = getSupabase();
+    const { data } = await supabase.auth.getSession();
+    await applySession(data.session, set);
+    if (!listening) {
+      listening = true;
+      supabase.auth.onAuthStateChange((_event, session) => {
+        void applySession(session, set);
+      });
+    }
   },
-  async signIn(session) {
-    await writeStored(session);
-    await ensureOwner(session.userId);
-    set({ ready: true, ...session });
+  async adopt() {
+    const { data, error } = await getSupabase().auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      throw new Error("Confirm the email, then sign in. The trail stays tied to this account.");
+    }
+    await applySession(data.session, set);
   },
   async signOut() {
-    await clearStored();
+    if (supabaseConfigured()) await getSupabase().auth.signOut();
     set({ token: null, userId: null, email: null, displayName: null });
   },
 }));
+
+async function applySession(
+  session: Session | null,
+  set: (partial: Partial<SessionState>) => void,
+): Promise<void> {
+  if (!session) {
+    set({ ready: true, token: null, userId: null, email: null, displayName: null });
+    return;
+  }
+  await ensureOwner(session.user.id);
+  set({
+    ready: true,
+    token: session.access_token,
+    userId: session.user.id,
+    email: session.user.email ?? "",
+    displayName: displayNameOf(session),
+  });
+}

@@ -1,0 +1,26 @@
+project_id = "street-quest"
+
+[api]
+enabled = true
+
+[functions.sync-locations]
+verify_jwt = true
+
+[functions.oauth-return]
+verify_jwt = false
+
+[auth]
+additional_redirect_urls = [
+  "http://localhost:8081",
+  "http://localhost:8081/**",
+  "streetquest://**",
+  "exp+street-quest://**",
+  "exp://**",
+  "https://kmegnyfxkqdvtazjyhwj.supabase.co/functions/v1/oauth-return**",
+]
+
+[auth.external.google]
+enabled = true
+client_id = "642841165305-003nnnqi9km7u06rbcao0eep4p8ibgrf.apps.googleusercontent.com"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
+skip_nonce_check = false
