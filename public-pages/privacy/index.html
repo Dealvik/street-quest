@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Street Quest</title>
+  <meta name="description" content="Privacy Policy for Street Quest by Brightsoft LLC." />
+  <style>
+    :root {
+      --navy: #101E41;
+      --ink: #111827;
+      --muted: #4B5563;
+      --line: #E5E7EB;
+      --bg: #F8F9FB;
+      --card: #FFFFFF;
+      --accent: #2563EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #EEF1F7 0%, var(--bg) 28%, var(--bg) 100%);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 2.5rem 1.25rem 2rem;
+    }
+    header .wrap, main, footer .wrap {
+      max-width: 42rem;
+      margin: 0 auto;
+    }
+    .brand {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin: 0 0 0.5rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+    .meta {
+      margin: 0.85rem 0 0;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+    main { padding: 1.75rem 1.25rem 3rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.25rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      margin: 0 0 0.65rem;
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+    h3 {
+      margin: 1rem 0 0.4rem;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    p, li { color: var(--muted); font-size: 0.98rem; }
+    p:first-of-type { margin-top: 0; }
+    ul { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    li { margin: 0.35rem 0; }
+    a { color: var(--accent); }
+    .note {
+      border-left: 3px solid var(--navy);
+      padding-left: 0.85rem;
+      margin: 0.75rem 0 0;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.25rem;
+      background: #fff;
+    }
+    footer p { margin: 0; font-size: 0.9rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+      background: #EEF2FF;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="brand">Brightsoft LLC</p>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Street Quest · Effective December 17, 2026</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Who we are</h2>
+      <p>
+        This Privacy Policy describes how <strong>Brightsoft LLC</strong> (“we”, “us”) collects,
+        uses, and shares information when you use the <strong>Street Quest</strong> mobile
+        application and related services.
+      </p>
+      <p>
+        Contact: <a href="mailto:rageshramson@gmail.com">rageshramson@gmail.com</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>What Street Quest does</h2>
+      <p>
+        Street Quest is a personal fog-of-war map. It records where you walk so streets and spots
+        you have visited can light up on your map. Location logging can continue while the app is
+        in the background when you grant that permission.
+      </p>
+    </section>
+
+    <section>
+      <h2>Information we collect</h2>
+      <p>Based on the current Street Quest app and backend, we collect the following:</p>
+
+      <h3>Account &amp; identifiers</h3>
+      <ul>
+        <li><strong>Email address</strong> — when you register with email/password or sign in with Google.</li>
+        <li><strong>Password</strong> — handled by our auth provider (Supabase Auth); we do not store plaintext passwords in the app.</li>
+        <li><strong>User ID</strong> — a unique account identifier created by Supabase Auth.</li>
+        <li><strong>Display name</strong> — the name you provide at signup (or derived from your email/Google profile metadata).</li>
+      </ul>
+
+      <h3>Location (precise; foreground &amp; background)</h3>
+      <ul>
+        <li><strong>Precise location</strong> — latitude, longitude, optional altitude, accuracy, speed, and timestamp.</li>
+        <li>Used to build your walked trail (“strides” / passages) and places you linger (“hangs” / sojourns), and to sync coverage cells to your account.</li>
+        <li>On Android/iOS the app requests fine location and may request <strong>background location</strong> so logging continues when Street Quest is not open.</li>
+        <li>Points are stored first on your device (SQLite), then uploaded to our cloud when you sync.</li>
+      </ul>
+
+      <h3>Approximate location</h3>
+      <ul>
+        <li>Derived from precise GPS fixes and H3 map cells; the app also declares coarse-location permission on Android as part of the location stack.</li>
+      </ul>
+
+      <h3>Motion / activity (on device)</h3>
+      <ul>
+        <li>The app may use motion/activity recognition to slow GPS sampling while you are still (battery saving). Activity labels are used locally for sampling behavior and are not a separate uploaded “activity feed.”</li>
+      </ul>
+
+      <h3>Device &amp; diagnostic signals used locally</h3>
+      <ul>
+        <li><strong>Network type</strong> (e.g., Wi‑Fi vs cellular) and <strong>battery/charging state</strong> — read on-device to decide whether a large sync should wait; these values are not uploaded as analytics events.</li>
+        <li><strong>Auth session tokens</strong> — stored in the device secure store so you stay signed in.</li>
+        <li><strong>Offline location queue &amp; neighborhood boundary cache</strong> — stored locally on the device.</li>
+      </ul>
+
+      <h3>What we do not collect</h3>
+      <ul>
+        <li>We do not include advertising SDKs, analytics SDKs, or crash-reporting SDKs in the current app dependencies.</li>
+        <li>We do not sell personal information.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How we use information</h2>
+      <ul>
+        <li><strong>App functionality</strong> — draw your map, clear fog on walked tiles, show neighborhood exploration, sync history across your signed-in devices.</li>
+        <li><strong>Account management</strong> — create and authenticate your account (email/password or Google sign-in).</li>
+        <li><strong>Support</strong> — respond when you contact us about your account or deletion requests.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Third-party services</h2>
+      <p>Street Quest sends data to (or loads content from) these services:</p>
+      <ul>
+        <li>
+          <strong>Supabase</strong> (Auth, database/PostGIS, Edge Functions) — account data and
+          synced location/coverage history. Traffic uses HTTPS.
+        </li>
+        <li>
+          <strong>Google</strong> — only if you choose “Continue with Google” for sign-in
+          (OAuth). Subject to Google’s terms and privacy policy.
+        </li>
+        <li>
+          <strong>MapLibre</strong> with <strong>OpenFreeMap</strong> map styles/tiles
+          (<code>https://tiles.openfreemap.org/styles/positron</code>) — map rendering. Tile
+          requests typically involve your device IP address with the tile provider.
+        </li>
+        <li>
+          <strong>OpenStreetMap Nominatim</strong> — optional reverse-geocode requests (coordinates)
+          to resolve neighborhood names/boundaries for the in-app neighborhood feature. Subject to
+          Nominatim/OSM usage policies.
+        </li>
+      </ul>
+      <p class="note">
+        <strong>Advertising / sale of data:</strong> We do <em>not</em> sell your personal
+        information and do <em>not</em> share it with third parties for advertising or
+        cross-app tracking. Sharing is limited to the service providers above that are required
+        to run Street Quest.
+      </p>
+    </section>
+
+    <section>
+      <h2>Security</h2>
+      <p>
+        Data transmitted between the app and our cloud services is protected <strong>in transit
+        with HTTPS/TLS</strong>. Auth tokens are stored in the platform secure store on your
+        device. Access to your cloud location history is scoped to your signed-in account
+        (row-level security).
+      </p>
+    </section>
+
+    <section>
+      <h2>Data retention</h2>
+      <ul>
+        <li>Account profile, auth record, location points, coverage cells, and per-user stats are retained while your account remains active.</li>
+        <li>Local offline queues and caches remain on your device until cleared by the app, OS storage cleanup, or uninstall.</li>
+        <li>After a verified deletion request, we delete account-linked personal data from our systems within <strong>30 days</strong> (see Account Deletion).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Children’s privacy</h2>
+      <p>
+        Street Quest is <strong>not directed at children under 13</strong>, and we do not
+        knowingly collect personal information from children under 13. If you believe a child
+        has provided us personal information, contact <a href="mailto:rageshramson@gmail.com">rageshramson@gmail.com</a>
+        and we will take appropriate steps to delete it.
+      </p>
+    </section>
+
+    <section>
+      <h2>Your choices &amp; account deletion</h2>
+      <ul>
+        <li>You can revoke location (and related) permissions in your device settings; the map/logging features will be limited or stop.</li>
+        <li>You can sign out from the <strong>You</strong> tab in the app.</li>
+        <li>To permanently delete your Street Quest account and associated data, follow the instructions on our
+          <a href="../delete-account/">Account &amp; Data Deletion</a> page.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>
+        We may update this Privacy Policy from time to time. The “Effective” date at the top
+        will change when we do. Continued use of Street Quest after an update means you acknowledge
+        the revised policy.
+      </p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>
+        Brightsoft LLC<br />
+        Street Quest support: <a href="mailto:rageshramson@gmail.com">rageshramson@gmail.com</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Brightsoft LLC · <a href="../delete-account/">Delete account</a></p>
+    </div>
+  </footer>
+</body>
+</html>
