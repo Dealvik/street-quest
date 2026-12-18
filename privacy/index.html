@@ -149,11 +149,6 @@
         <li>Derived from precise GPS fixes and H3 map cells; the app also declares coarse-location permission on Android as part of the location stack.</li>
       </ul>
 
-      <h3>Motion / activity (on device)</h3>
-      <ul>
-        <li>The app may use motion/activity recognition to slow GPS sampling while you are still (battery saving). Activity labels are used locally for sampling behavior and are not a separate uploaded “activity feed.”</li>
-      </ul>
-
       <h3>Device &amp; diagnostic signals used locally</h3>
       <ul>
         <li><strong>Network type</strong> (e.g., Wi‑Fi vs cellular) and <strong>battery/charging state</strong> — read on-device to decide whether a large sync should wait; these values are not uploaded as analytics events.</li>
@@ -163,6 +158,7 @@
 
       <h3>What we do not collect</h3>
       <ul>
+        <li>We do not use physical activity recognition or motion sensors.</li>
         <li>We do not include advertising SDKs, analytics SDKs, or crash-reporting SDKs in the current app dependencies.</li>
         <li>We do not sell personal information.</li>
       </ul>
