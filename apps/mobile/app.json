@@ -13,7 +13,6 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Street Quest maps the blocks and parks you hit so your map can clear up.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Street Quest quietly logs your trail while you are out, including when the app is in the background.",
-        "NSMotionUsageDescription": "Street Quest slows GPS while you are still so logging does not drain the battery.",
         "UIBackgroundModes": [
           "location",
           "fetch"
@@ -29,8 +28,11 @@
         "ACCESS_BACKGROUND_LOCATION",
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_LOCATION",
-        "ACTIVITY_RECOGNITION",
         "RECEIVE_BOOT_COMPLETED"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "com.google.android.gms.permission.ACTIVITY_RECOGNITION"
       ]
     },
     "plugins": [
@@ -43,6 +45,7 @@
         {
           "locationAlwaysAndWhenInUsePermission": "Street Quest quietly logs your trail while you are out, including when the app is in the background.",
           "locationWhenInUsePermission": "Street Quest maps the blocks and parks you hit so your map can clear up.",
+          "motionUsagePermission": false,
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true

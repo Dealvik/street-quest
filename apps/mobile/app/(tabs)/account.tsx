@@ -30,9 +30,9 @@ export default function AccountScreen() {
           tiles in PostGIS, and any phone signed into this account reads the same cleared streets.
         </Text>
         <Text style={styles.copy}>
-          While you move, GPS samples about every 12 meters. While you are still, sampling slows to
-          about once a minute so a hang on a park bench still counts, without a constant lock. Jumps
-          faster than a train and pings worse than 20 meters are thrown out.
+          While you move, GPS samples about every 12 meters. While you are still, only about one
+          ping a minute is kept so a hang on a park bench still counts. Jumps faster than a train
+          and pings worse than 20 meters are thrown out.
         </Text>
       </View>
       <View style={styles.pendingRow}>

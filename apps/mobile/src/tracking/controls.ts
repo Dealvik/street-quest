@@ -1,5 +1,4 @@
 import {
-  activityMode,
   MIN_SAMPLE_DISTANCE_METERS,
   STATIONARY_SAMPLE_SECONDS,
   type ActivityMode,
@@ -16,9 +15,7 @@ const notification = {
   notificationColor: "#2563EB",
 };
 
-let motionSubscription: Location.LocationSubscription | null = null;
 let webWatch: Location.LocationSubscription | null = null;
-let appliedMode: ActivityMode | null = null;
 let inflight: Promise<void> | null = null;
 let epoch = 0;
 
@@ -67,7 +64,7 @@ async function runTracking(ticket: number): Promise<void> {
   if (ticket !== epoch) return;
   useTrail.getState().setTracking(true);
   if (!useTrail.getState().status.startsWith("Background")) {
-    useTrail.getState().setStatus("Stillness slows the GPS. Walking samples about every 12 meters.");
+    useTrail.getState().setStatus("Walking samples about every 12 meters. Standing still logs about once a minute.");
   }
 
   if (Platform.OS === "web") {
@@ -99,27 +96,7 @@ async function runTracking(ticket: number): Promise<void> {
     return;
   }
 
-  try {
-    motionSubscription = await Location.watchMotionActivityAsync((activity) => {
-      const mode = activityMode({
-        stationary: activity.activities.stationary,
-        walking: activity.activities.walking,
-        running: activity.activities.running,
-        cycling: activity.activities.cycling,
-        automotive: activity.activities.automotive,
-      });
-      if (mode !== "unknown" && mode !== appliedMode) {
-        void restartUpdates(mode);
-      }
-    });
-  } catch {
-    // Motion hardware is optional. Distance filtering still drops stationary noise.
-  }
-  if (ticket !== epoch) {
-    motionSubscription?.remove();
-    motionSubscription = null;
-    return;
-  }
+  if (ticket !== epoch) return;
   try {
     await registerSyncTask();
   } catch {
@@ -132,9 +109,6 @@ export async function stopTracking(): Promise<void> {
   inflight = null;
   webWatch?.remove();
   webWatch = null;
-  motionSubscription?.remove();
-  motionSubscription = null;
-  appliedMode = null;
   if (Platform.OS !== "web") {
     try {
       if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) {
@@ -149,7 +123,6 @@ export async function stopTracking(): Promise<void> {
 }
 
 async function restartUpdates(mode: ActivityMode): Promise<void> {
-  appliedMode = mode;
   if (Platform.OS === "web") return;
   const started = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK);
   if (started) await Location.stopLocationUpdatesAsync(LOCATION_TASK);

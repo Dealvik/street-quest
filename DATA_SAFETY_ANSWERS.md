@@ -71,7 +71,7 @@ No Firebase Analytics, Amplitude, Segment, Sentry, or ad networks appear in `app
 | Crash logs / diagnostics uploaded | **No** dedicated crash SDK | |
 | Device or other IDs for ads | **No** | |
 | Battery / network type | **On-device only** to defer large syncs — **do not** declare as collected cloud data | Not sent to Supabase in code |
-| Motion / activity recognition | **On-device** to throttle GPS | Not stored as a separate cloud “activity” dataset |
+| Motion / activity recognition | **No** — `ACTIVITY_RECOGNITION` is blocked and not used | No Health apps declaration needed |
 
 ---
 
@@ -109,8 +109,8 @@ From `apps/mobile/app.json`:
 - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`
 - `ACCESS_BACKGROUND_LOCATION`
 - Foreground service location
-- `ACTIVITY_RECOGNITION` (motion)
-- iOS location always/when-in-use + motion usage strings
+- iOS location always/when-in-use usage strings
+- `ACTIVITY_RECOGNITION` is **blocked** (`android.blockedPermissions`); iOS motion usage is disabled
 
 ---
 
